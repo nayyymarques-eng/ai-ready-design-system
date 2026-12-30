@@ -9,9 +9,16 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+# One run per pull request at a time. A newer push waits instead of cancelling: a run cut off while it
+# sends new parts to the triage list could leave issues half written.
+concurrency:
+  group: triage-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 jobs:
   triage:
     runs-on: ubuntu-latest
+    # A run takes one to three minutes. Stop a stuck one instead of letting it hang.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
